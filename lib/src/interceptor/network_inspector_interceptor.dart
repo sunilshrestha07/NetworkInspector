@@ -27,7 +27,8 @@ import '../data/models/request_body_kind.dart';
 /// package isn't initialized yet when a request fires, it's simply not
 /// captured rather than throwing.
 class NetworkInspectorInterceptor extends Interceptor {
-  NetworkInspectorInterceptor();
+  final bool showChucker;
+  NetworkInspectorInterceptor(this.showChucker);
 
   static const String _extraIdKey = '_network_inspector_call_id';
 
@@ -41,7 +42,7 @@ class NetworkInspectorInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    if (!kDebugMode || !NetworkInspectorConfig.isInitialized) {
+    if (showChucker || !NetworkInspectorConfig.isInitialized) {
       return handler.next(options);
     }
 
@@ -59,7 +60,7 @@ class NetworkInspectorInterceptor extends Interceptor {
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    if (!kDebugMode || !NetworkInspectorConfig.isInitialized) {
+    if (showChucker || !NetworkInspectorConfig.isInitialized) {
       return handler.next(response);
     }
 
@@ -86,7 +87,7 @@ class NetworkInspectorInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (!kDebugMode || !NetworkInspectorConfig.isInitialized) {
+    if (!showChucker || !NetworkInspectorConfig.isInitialized) {
       return handler.next(err);
     }
 
