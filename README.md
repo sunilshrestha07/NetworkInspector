@@ -23,7 +23,7 @@ notification's icon is automatically the host app's icon. Pass `appName: '...'`
 to `initialize()` only if you want to override it.
 
 ```dart
-dio.interceptors.add(NetworkInspectorInterceptor(showChucker: true));
+dio.interceptors.add(NetworkInspectorInterceptor(true));
 ```
 
 `showChucker` defaults to `false`, in which case requests pass through without

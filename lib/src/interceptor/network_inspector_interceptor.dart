@@ -15,7 +15,7 @@ import '../data/models/request_body_kind.dart';
 ///
 /// Add it like any other Dio interceptor:
 /// ```dart
-/// dio.interceptors.add(NetworkInspectorInterceptor(showChucker: true));
+/// dio.interceptors.add(NetworkInspectorInterceptor(true));
 /// ```
 ///
 /// [showChucker] defaults to `false`, in which case nothing is captured.
@@ -29,7 +29,7 @@ import '../data/models/request_body_kind.dart';
 /// package isn't initialized yet when a request fires, it's simply not
 /// captured rather than throwing.
 class NetworkInspectorInterceptor extends Interceptor {
-  NetworkInspectorInterceptor({this.showChucker = false});
+  NetworkInspectorInterceptor([this.showChucker = false]);
 
   /// Whether this interceptor captures traffic for the inspector. Off by
   /// default: pass `true` to turn it on.

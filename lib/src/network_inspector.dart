@@ -12,7 +12,7 @@ import 'presentation/screens/network_call_list_screen.dart';
 ///
 /// ```dart
 /// NetworkInspector.initialize(navigatorKey: navigatorKey);
-/// dio.interceptors.add(NetworkInspectorInterceptor(showChucker: true));
+/// dio.interceptors.add(NetworkInspectorInterceptor(true));
 /// ```
 ///
 /// Every method here is a no-op outside [kDebugMode] — a release build

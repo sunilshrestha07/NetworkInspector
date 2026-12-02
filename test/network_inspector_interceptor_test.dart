@@ -28,7 +28,7 @@ void main() {
   });
 
   test('onRequest captures a pending call, onResponse completes it', () {
-    final interceptor = NetworkInspectorInterceptor(showChucker: true);
+    final interceptor = NetworkInspectorInterceptor(true);
     final requestHandler = _MockRequestHandler();
     when(() => requestHandler.next(any())).thenReturn(null);
 
@@ -74,7 +74,7 @@ void main() {
   });
 
   test('onError captures a failed call with timeout details', () {
-    final interceptor = NetworkInspectorInterceptor(showChucker: true);
+    final interceptor = NetworkInspectorInterceptor(true);
     final requestHandler = _MockRequestHandler();
     when(() => requestHandler.next(any())).thenReturn(null);
 
@@ -104,7 +104,7 @@ void main() {
   });
 
   test('onError captures a cancelled request', () {
-    final interceptor = NetworkInspectorInterceptor(showChucker: true);
+    final interceptor = NetworkInspectorInterceptor(true);
     final requestHandler = _MockRequestHandler();
     when(() => requestHandler.next(any())).thenReturn(null);
 

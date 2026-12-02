@@ -9,7 +9,7 @@ import '../notification/network_inspector_notification_service.dart';
 /// Everything else in the package (the interceptor, the store, the
 /// screens) reads from this singleton rather than being threaded through
 /// constructor parameters, so `NetworkInspectorInterceptor()` needs no
-/// configuration arguments beyond its optional `showChucker` flag.
+/// configuration arguments beyond its optional `showChucker` argument.
 class NetworkInspectorConfig {
   NetworkInspectorConfig._({
     required this.navigatorKey,
