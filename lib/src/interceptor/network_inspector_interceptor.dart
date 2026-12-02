@@ -14,14 +14,12 @@ import '../data/models/request_body_kind.dart';
 ///
 /// Add it like any other Dio interceptor:
 /// ```dart
-/// dio.interceptors.add(NetworkInspectorInterceptor(true));
+/// dio.interceptors.add(NetworkInspectorInterceptor());
 /// ```
 ///
-/// [showChucker] defaults to `false`, in which case nothing is captured.
-///
-/// When [showChucker] is `true` it captures in every build mode, including
-/// release. In profile and release builds, also pass `showChucker: true` to
-/// `NetworkInspector.initialize()`.
+/// By default it follows the `showChucker` value passed to
+/// `NetworkInspector.initialize()`, in every build mode. Pass [showChucker]
+/// here only to override that for this one [Dio] instance.
 ///
 /// It also tolerates being added before `NetworkInspector.initialize()` has
 /// run (a legitimate ordering in apps that build their Dio client during
@@ -29,11 +27,17 @@ import '../data/models/request_body_kind.dart';
 /// package isn't initialized yet when a request fires, it's simply not
 /// captured rather than throwing.
 class NetworkInspectorInterceptor extends Interceptor {
-  NetworkInspectorInterceptor([this.showChucker = false]);
+  NetworkInspectorInterceptor([this.showChucker]);
 
-  /// Whether this interceptor captures traffic for the inspector. Off by
-  /// default: pass `true` to turn it on.
-  final bool showChucker;
+  /// Overrides whether this interceptor captures traffic. When `null`, the
+  /// value passed to `NetworkInspector.initialize()` applies.
+  final bool? showChucker;
+
+  /// Read on every callback, since `initialize()` may run after this
+  /// interceptor is created.
+  bool get _isCapturing =>
+      NetworkInspectorConfig.isInitialized &&
+      (showChucker ?? NetworkInspectorConfig.instance.showChucker);
 
   static const String _extraIdKey = '_network_inspector_call_id';
 
@@ -47,7 +51,7 @@ class NetworkInspectorInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    if (!showChucker || !NetworkInspectorConfig.isInitialized) {
+    if (!_isCapturing) {
       return handler.next(options);
     }
 
@@ -65,7 +69,7 @@ class NetworkInspectorInterceptor extends Interceptor {
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    if (!showChucker || !NetworkInspectorConfig.isInitialized) {
+    if (!_isCapturing) {
       return handler.next(response);
     }
 
@@ -92,7 +96,7 @@ class NetworkInspectorInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (!showChucker || !NetworkInspectorConfig.isInitialized) {
+    if (!_isCapturing) {
       return handler.next(err);
     }
 

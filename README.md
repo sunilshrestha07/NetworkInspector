@@ -15,7 +15,7 @@ and bodies, so keep it off in builds shipped to end users.
 NetworkInspector.initialize(
   navigatorKey: navigatorKey, // your app's root GlobalKey<NavigatorState>
   notificationsPlugin: flutterLocalNotificationsPlugin, // optional
-  showChucker: true, // needed for profile/release builds
+  showChucker: true, // turns capturing on, in every build mode
 );
 ```
 
@@ -25,11 +25,12 @@ notification's icon is automatically the host app's icon. Pass `appName: '...'`
 to `initialize()` only if you want to override it.
 
 ```dart
-dio.interceptors.add(NetworkInspectorInterceptor(true));
+dio.interceptors.add(NetworkInspectorInterceptor());
 ```
 
-`showChucker` defaults to `false`, in which case requests pass through without
-being captured.
+The interceptor follows the `showChucker` value given to `initialize()`, which
+defaults to `false`. Pass `true` or `false` to the interceptor only to override
+it for one Dio instance.
 
 Route notification taps to the inspector:
 

@@ -16,6 +16,7 @@ class NetworkInspectorConfig {
     required this.maxLogs,
     required this.repository,
     required this.enableNotification,
+    required this.showChucker,
     this.notificationService,
   });
 
@@ -43,6 +44,7 @@ class NetworkInspectorConfig {
     required GlobalKey<NavigatorState> navigatorKey,
     required int maxLogs,
     required bool enableNotification,
+    bool showChucker = false,
     NetworkInspectorNotificationService? notificationService,
   }) {
     _instance = NetworkInspectorConfig._(
@@ -50,6 +52,7 @@ class NetworkInspectorConfig {
       maxLogs: maxLogs,
       repository: InMemoryNetworkCallRepository.instance(maxLogs: maxLogs),
       enableNotification: enableNotification,
+      showChucker: showChucker,
       notificationService: notificationService,
     );
   }
@@ -66,5 +69,9 @@ class NetworkInspectorConfig {
   final int maxLogs;
   final NetworkCallRepository repository;
   final bool enableNotification;
+
+  /// The `showChucker` value passed to `NetworkInspector.initialize()`,
+  /// followed by every interceptor that isn't given its own.
+  final bool showChucker;
   final NetworkInspectorNotificationService? notificationService;
 }

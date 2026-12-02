@@ -137,8 +137,27 @@ void main() {
     final options = RequestOptions(path: '/users');
     interceptor.onRequest(options, requestHandler);
 
-    expect(interceptor.showChucker, isFalse);
+    expect(interceptor.showChucker, isNull);
     verify(() => requestHandler.next(options)).called(1);
     expect(NetworkInspectorConfig.instance.repository.all, isEmpty);
   });
+
+  for (final (override, captured) in [(null, 1), (false, 0)]) {
+    test('with initialize(showChucker: true), override $override', () {
+      NetworkInspectorConfig.resetForTesting();
+      final interceptor = NetworkInspectorInterceptor(override);
+      NetworkInspectorConfig.init(
+        navigatorKey: GlobalKey<NavigatorState>(),
+        maxLogs: 500,
+        enableNotification: false,
+        showChucker: true,
+      );
+      final requestHandler = _MockRequestHandler();
+      when(() => requestHandler.next(any())).thenReturn(null);
+
+      interceptor.onRequest(RequestOptions(path: '/users'), requestHandler);
+
+      expect(NetworkInspectorConfig.instance.repository.all.length, captured);
+    });
+  }
 }

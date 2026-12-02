@@ -11,8 +11,8 @@ import 'presentation/screens/network_call_list_screen.dart';
 /// Public entry point for the Network Inspector package.
 ///
 /// ```dart
-/// NetworkInspector.initialize(navigatorKey: navigatorKey);
-/// dio.interceptors.add(NetworkInspectorInterceptor(true));
+/// NetworkInspector.initialize(navigatorKey: navigatorKey, showChucker: true);
+/// dio.interceptors.add(NetworkInspectorInterceptor());
 /// ```
 ///
 /// Outside [kDebugMode] the inspector stays off unless [initialize] is
@@ -42,8 +42,9 @@ class NetworkInspector {
   ///   `FlutterLocalNotificationsPlugin` instance. If omitted (or
   ///   [enableNotification] is false), no notification is shown, but
   ///   capturing and the in-app screens still work.
-  /// - [showChucker]: pass `true` to enable the inspector in profile and
-  ///   release builds too. Debug builds are always initialized.
+  /// - [showChucker]: pass `true` to capture traffic and enable the inspector
+  ///   in every build mode. Interceptors created without their own value
+  ///   follow this one. Debug builds are always initialized.
   static void initialize({
     required GlobalKey<NavigatorState> navigatorKey,
     String? appName,
@@ -62,6 +63,7 @@ class NetworkInspector {
       navigatorKey: navigatorKey,
       maxLogs: maxLogs,
       enableNotification: notificationService != null,
+      showChucker: showChucker,
       notificationService: notificationService,
     );
 
