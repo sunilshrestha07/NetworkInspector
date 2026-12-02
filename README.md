@@ -5,8 +5,9 @@ Dio. Captures every request/response through a Dio interceptor, keeps a
 bounded in-memory log, and exposes a Material 3 UI to search, filter and
 inspect traffic.
 
-Debug-only by construction: every public entry point checks `kDebugMode`
-first and does nothing in a release build.
+Runs in debug builds, and in profile and release builds only when
+`showChucker: true` is passed. Captured traffic includes auth headers, cookies
+and bodies, so keep it off in builds shipped to end users.
 
 ## Setup
 
@@ -14,6 +15,7 @@ first and does nothing in a release build.
 NetworkInspector.initialize(
   navigatorKey: navigatorKey, // your app's root GlobalKey<NavigatorState>
   notificationsPlugin: flutterLocalNotificationsPlugin, // optional
+  showChucker: true, // needed for profile/release builds
 );
 ```
 

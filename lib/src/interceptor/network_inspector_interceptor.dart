@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
 import '../core/network_inspector_config.dart';
 import '../data/models/http_method.dart';
@@ -20,9 +19,10 @@ import '../data/models/request_body_kind.dart';
 ///
 /// [showChucker] defaults to `false`, in which case nothing is captured.
 ///
-/// Every callback is guarded by [kDebugMode] first, so in a release build
-/// this interceptor does nothing but immediately call `handler.next(...)` —
-/// no capturing, no allocation of a [NetworkCall], no repository access.
+/// When [showChucker] is `true` it captures in every build mode, including
+/// release. In profile and release builds, also pass `showChucker: true` to
+/// `NetworkInspector.initialize()`.
+///
 /// It also tolerates being added before `NetworkInspector.initialize()` has
 /// run (a legitimate ordering in apps that build their Dio client during
 /// dependency-injection setup, before the rest of app bootstrap): if the
@@ -47,7 +47,7 @@ class NetworkInspectorInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    if (!kDebugMode || !showChucker || !NetworkInspectorConfig.isInitialized) {
+    if (!showChucker || !NetworkInspectorConfig.isInitialized) {
       return handler.next(options);
     }
 
@@ -65,7 +65,7 @@ class NetworkInspectorInterceptor extends Interceptor {
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    if (!kDebugMode || !showChucker || !NetworkInspectorConfig.isInitialized) {
+    if (!showChucker || !NetworkInspectorConfig.isInitialized) {
       return handler.next(response);
     }
 
@@ -92,7 +92,7 @@ class NetworkInspectorInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (!kDebugMode || !showChucker || !NetworkInspectorConfig.isInitialized) {
+    if (!showChucker || !NetworkInspectorConfig.isInitialized) {
       return handler.next(err);
     }
 

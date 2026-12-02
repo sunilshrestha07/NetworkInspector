@@ -2,8 +2,8 @@ name: network_inspector
 description: >
   A from-scratch, Chucker-style debug network inspector for Flutter apps using Dio.
   Captures every request/response through a Dio interceptor, keeps a bounded in-memory
-  log, and exposes a Material 3 UI to search, filter and inspect traffic. Debug-only:
-  every entry point is a no-op outside kDebugMode.
+  log, and exposes a Material 3 UI to search, filter and inspect traffic. Off outside
+  debug builds unless showChucker is true.
 version: 0.1.0
 publish_to: 'none'
 

@@ -15,9 +15,8 @@ import 'presentation/screens/network_call_list_screen.dart';
 /// dio.interceptors.add(NetworkInspectorInterceptor(true));
 /// ```
 ///
-/// Every method here is a no-op outside [kDebugMode] — a release build
-/// never allocates a repository, never shows a notification, and never
-/// builds the inspector UI.
+/// Outside [kDebugMode] the inspector stays off unless [initialize] is
+/// called with `showChucker: true`.
 class NetworkInspector {
   const NetworkInspector._();
 
@@ -43,14 +42,17 @@ class NetworkInspector {
   ///   `FlutterLocalNotificationsPlugin` instance. If omitted (or
   ///   [enableNotification] is false), no notification is shown, but
   ///   capturing and the in-app screens still work.
+  /// - [showChucker]: pass `true` to enable the inspector in profile and
+  ///   release builds too. Debug builds are always initialized.
   static void initialize({
     required GlobalKey<NavigatorState> navigatorKey,
     String? appName,
     int maxLogs = 500,
     FlutterLocalNotificationsPlugin? notificationsPlugin,
     bool enableNotification = true,
+    bool showChucker = false,
   }) {
-    if (!kDebugMode) return;
+    if (!kDebugMode && !showChucker) return;
 
     final notificationService = (enableNotification && notificationsPlugin != null)
         ? NetworkInspectorNotificationService(notificationsPlugin, appName: appName)
@@ -83,7 +85,7 @@ class NetworkInspector {
   /// — check this in the host app's `onDidReceiveNotificationResponse`
   /// handler and call [open] when it returns true.
   static bool isRelevantPayload(String? payload) {
-    return kDebugMode && payload == NetworkInspectorNotificationService.payload;
+    return payload == NetworkInspectorNotificationService.payload;
   }
 
   /// Pushes the inspector's list screen onto the root navigator, from
@@ -91,7 +93,7 @@ class NetworkInspector {
   /// tap handler and by any in-app "open inspector" affordance the host
   /// app wants to add.
   static void open() {
-    if (!kDebugMode || !NetworkInspectorConfig.isInitialized) return;
+    if (!NetworkInspectorConfig.isInitialized) return;
     NetworkInspectorConfig.instance.navigatorKey.currentState?.push(
       MaterialPageRoute<void>(builder: (_) => const NetworkCallListScreen()),
     );
