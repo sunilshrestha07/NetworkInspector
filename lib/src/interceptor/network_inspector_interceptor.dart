@@ -27,7 +27,7 @@ import '../data/models/request_body_kind.dart';
 /// package isn't initialized yet when a request fires, it's simply not
 /// captured rather than throwing.
 class NetworkInspectorInterceptor extends Interceptor {
-  final bool showChucker;
+  final bool showChucker= false;
   NetworkInspectorInterceptor(this.showChucker);
 
   static const String _extraIdKey = '_network_inspector_call_id';
