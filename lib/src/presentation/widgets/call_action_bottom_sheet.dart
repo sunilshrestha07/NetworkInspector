@@ -178,7 +178,7 @@ class CallActionBottomSheet extends StatelessWidget {
     // than picking up whatever the app's auth interceptor would inject
     // for a *new* request. Attaching the inspector interceptor here means
     // the retried call still shows up as a new entry in the log.
-    final client = dio.Dio()..interceptors.add(NetworkInspectorInterceptor());
+    final client = dio.Dio()..interceptors.add(NetworkInspectorInterceptor(showChucker: true));
     unawaited(_sendRetry(client));
   }
 

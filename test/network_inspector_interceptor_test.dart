@@ -28,7 +28,7 @@ void main() {
   });
 
   test('onRequest captures a pending call, onResponse completes it', () {
-    final interceptor = NetworkInspectorInterceptor();
+    final interceptor = NetworkInspectorInterceptor(showChucker: true);
     final requestHandler = _MockRequestHandler();
     when(() => requestHandler.next(any())).thenReturn(null);
 
@@ -74,7 +74,7 @@ void main() {
   });
 
   test('onError captures a failed call with timeout details', () {
-    final interceptor = NetworkInspectorInterceptor();
+    final interceptor = NetworkInspectorInterceptor(showChucker: true);
     final requestHandler = _MockRequestHandler();
     when(() => requestHandler.next(any())).thenReturn(null);
 
@@ -104,7 +104,7 @@ void main() {
   });
 
   test('onError captures a cancelled request', () {
-    final interceptor = NetworkInspectorInterceptor();
+    final interceptor = NetworkInspectorInterceptor(showChucker: true);
     final requestHandler = _MockRequestHandler();
     when(() => requestHandler.next(any())).thenReturn(null);
 
@@ -127,5 +127,18 @@ void main() {
     final completed = NetworkInspectorConfig.instance.repository.all.single;
     expect(completed.isCancelled, isTrue);
     expect(completed.status.name, 'cancelled');
+  });
+
+  test('captures nothing by default', () {
+    final interceptor = NetworkInspectorInterceptor();
+    final requestHandler = _MockRequestHandler();
+    when(() => requestHandler.next(any())).thenReturn(null);
+
+    final options = RequestOptions(path: '/users');
+    interceptor.onRequest(options, requestHandler);
+
+    expect(interceptor.showChucker, isFalse);
+    verify(() => requestHandler.next(options)).called(1);
+    expect(NetworkInspectorConfig.instance.repository.all, isEmpty);
   });
 }
