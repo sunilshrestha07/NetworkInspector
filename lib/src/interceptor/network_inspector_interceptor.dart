@@ -7,6 +7,7 @@ import '../core/network_inspector_config.dart';
 import '../data/models/http_method.dart';
 import '../data/models/network_call.dart';
 import '../data/models/request_body_kind.dart';
+import '../navigation/network_inspector_navigator_observer.dart';
 
 /// A [Interceptor] that captures every request, response and error passing
 /// through the [Dio] instance it's attached to, and records it with
@@ -167,6 +168,9 @@ class NetworkInspectorInterceptor extends Interceptor {
       requestBody: _describeRequestBody(options.data),
       requestBodyKind: bodyKind,
       requestSizeBytes: _estimateSize(options.data),
+      // `extra['screenName']` covers what routes can't, such as tabs.
+      screenName: options.extra['screenName']?.toString() ??
+          NetworkInspectorNavigatorObserver.currentScreen,
     );
   }
 

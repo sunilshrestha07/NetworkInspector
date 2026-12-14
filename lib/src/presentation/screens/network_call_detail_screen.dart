@@ -114,6 +114,7 @@ class _OverviewTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        _row(context, 'Screen', call.screenName ?? 'Unknown'),
         _row(context, 'Full URL', call.fullUrl),
         _row(context, 'Method', call.method.label),
         _row(context, 'Status', call.status.name),

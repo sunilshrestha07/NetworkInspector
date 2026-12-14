@@ -68,4 +68,16 @@ void main() {
     expect(find.text('/accounts'), findsOneWidget);
     expect(find.text('/users'), findsNothing);
   });
+
+  testWidgets('groups calls under their screen', (tester) async {
+    final repository = NetworkInspectorConfig.instance.repository;
+    repository.add(_call('1'));
+
+    await tester.pumpWidget(const MaterialApp(home: NetworkCallListScreen()));
+    await tester.tap(find.byTooltip('Group by screen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unknown screen (1)'), findsOneWidget);
+    expect(find.text('/users'), findsOneWidget);
+  });
 }

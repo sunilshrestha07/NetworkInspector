@@ -187,7 +187,12 @@ class CallActionBottomSheet extends StatelessWidget {
       await client.request<dynamic>(
         call.fullUrl,
         data: call.requestBody,
-        options: dio.Options(method: call.method.label, headers: call.requestHeaders),
+        options: dio.Options(
+          method: call.method.label,
+          headers: call.requestHeaders,
+          // Keep the retry under the screen that made the original call.
+          extra: {'screenName': call.screenName},
+        ),
       );
     } catch (_) {
       // The result (success or failure) is already visible as a new entry

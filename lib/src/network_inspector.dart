@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'core/network_inspector_config.dart';
+import 'navigation/network_inspector_navigator_observer.dart';
 import 'notification/network_inspector_notification_service.dart';
 import 'presentation/screens/network_call_list_screen.dart';
 
@@ -97,7 +98,12 @@ class NetworkInspector {
   static void open() {
     if (!NetworkInspectorConfig.isInitialized) return;
     NetworkInspectorConfig.instance.navigatorKey.currentState?.push(
-      MaterialPageRoute<void>(builder: (_) => const NetworkCallListScreen()),
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(
+          name: NetworkInspectorNavigatorObserver.inspectorRouteName,
+        ),
+        builder: (_) => const NetworkCallListScreen(),
+      ),
     );
   }
 }

@@ -62,6 +62,10 @@ class NetworkCallCard extends StatelessWidget {
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
+              if (call.screenName != null) ...[
+                const SizedBox(height: 4),
+                _MetaChip(icon: Icons.web_asset, label: call.screenName!),
+              ],
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -105,7 +109,14 @@ class _MetaChip extends StatelessWidget {
       children: [
         Icon(icon, size: 14, color: color),
         const SizedBox(width: 4),
-        Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color)),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
+          ),
+        ),
       ],
     );
   }

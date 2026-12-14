@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../data/models/network_call.dart';
+import '../../navigation/network_inspector_navigator_observer.dart';
 import '../controllers/network_call_filter_controller.dart';
 import '../controllers/network_call_store.dart';
 import '../widgets/call_action_bottom_sheet.dart';
@@ -23,6 +25,8 @@ class _NetworkCallListScreenState extends State<NetworkCallListScreen> {
   late final NetworkCallFilterController _filters = NetworkCallFilterController();
   late final Listenable _listenable = Listenable.merge([_store, _filters]);
 
+  bool _groupByScreen = false;
+
   @override
   void dispose() {
     _store.dispose();
@@ -36,6 +40,11 @@ class _NetworkCallListScreenState extends State<NetworkCallListScreen> {
       appBar: AppBar(
         title: const Text('Network Inspector'),
         actions: [
+          IconButton(
+            icon: Icon(_groupByScreen ? Icons.view_list : Icons.account_tree_outlined),
+            tooltip: _groupByScreen ? 'Show as list' : 'Group by screen',
+            onPressed: () => setState(() => _groupByScreen = !_groupByScreen),
+          ),
           SortMenu(controller: _filters),
           IconButton(
             icon: const Icon(Icons.delete_sweep_outlined),
@@ -67,22 +76,22 @@ class _NetworkCallListScreenState extends State<NetworkCallListScreen> {
                   );
                 }
 
+                // Headers (String) and calls, flattened so the list stays lazy.
+                final items = _groupByScreen
+                    ? _groupedByScreen(filteredCalls)
+                    : <Object>[...filteredCalls];
+
                 return ListView.builder(
-                  itemCount: filteredCalls.length,
+                  itemCount: items.length,
                   itemBuilder: (context, index) {
-                    final call = filteredCalls[index];
-                    return NetworkCallCard(
-                      key: ValueKey(call.id),
-                      call: call,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              NetworkCallDetailScreen(callId: call.id, store: _store),
-                        ),
-                      ),
-                      onLongPress: () =>
-                          CallActionBottomSheet.show(context, call: call, store: _store),
-                    );
+                    final item = items[index];
+                    if (item is String) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                        child: Text(item, style: Theme.of(context).textTheme.titleSmall),
+                      );
+                    }
+                    return _buildCard(context, item as NetworkCall);
                   },
                 );
               },
@@ -90,6 +99,36 @@ class _NetworkCallListScreenState extends State<NetworkCallListScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Groups keep the order in which each screen first appears in [calls].
+  List<Object> _groupedByScreen(List<NetworkCall> calls) {
+    final groups = <String, List<NetworkCall>>{};
+    for (final call in calls) {
+      groups.putIfAbsent(call.screenName ?? 'Unknown screen', () => []).add(call);
+    }
+    return [
+      for (final MapEntry(:key, :value) in groups.entries) ...[
+        '$key (${value.length})',
+        ...value,
+      ],
+    ];
+  }
+
+  Widget _buildCard(BuildContext context, NetworkCall call) {
+    return NetworkCallCard(
+      key: ValueKey(call.id),
+      call: call,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(
+            name: NetworkInspectorNavigatorObserver.inspectorRouteName,
+          ),
+          builder: (_) => NetworkCallDetailScreen(callId: call.id, store: _store),
+        ),
+      ),
+      onLongPress: () => CallActionBottomSheet.show(context, call: call, store: _store),
     );
   }
 

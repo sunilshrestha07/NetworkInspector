@@ -37,6 +37,7 @@ class NetworkCall {
     this.isCancelled = false,
     this.protocolVersion,
     this.pinned = false,
+    this.screenName,
   });
 
   /// Stable identifier assigned at request time; also used as the notifier
@@ -80,6 +81,9 @@ class NetworkCall {
   final String? protocolVersion;
 
   final bool pinned;
+
+  /// Screen that was on top when the request was made, if known.
+  final String? screenName;
 
   /// Whether a response (or error) has been recorded yet.
   bool get isComplete => endTime != null;
@@ -136,6 +140,7 @@ class NetworkCall {
       isCancelled: isCancelled ?? this.isCancelled,
       protocolVersion: protocolVersion ?? this.protocolVersion,
       pinned: pinned ?? this.pinned,
+      screenName: screenName,
     );
   }
 
@@ -145,6 +150,8 @@ class NetworkCall {
   String get searchHaystack {
     final buffer = StringBuffer()
       ..write(fullUrl)
+      ..write(' ')
+      ..write(screenName ?? '')
       ..write(' ')
       ..write(path)
       ..write(' ')

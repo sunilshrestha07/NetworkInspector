@@ -160,4 +160,33 @@ void main() {
       expect(NetworkInspectorConfig.instance.repository.all.length, captured);
     });
   }
+
+  test('records the screen on top, ignoring dialogs, and lets extra override', () {
+    NetworkInspectorNavigatorObserver.resetForTesting();
+    final observer = NetworkInspectorNavigatorObserver();
+    final interceptor = NetworkInspectorInterceptor(true);
+    final handler = _MockRequestHandler();
+    when(() => handler.next(any())).thenReturn(null);
+    PageRoute<void> page(String name) => PageRouteBuilder<void>(
+          settings: RouteSettings(name: name),
+          pageBuilder: (_, _, _) => const SizedBox(),
+        );
+    String? capture([Map<String, dynamic>? extra]) {
+      interceptor.onRequest(RequestOptions(path: '/a', extra: extra), handler);
+      return NetworkInspectorConfig.instance.repository.all.last.screenName;
+    }
+
+    final home = page('/home');
+    final details = page('/details');
+    observer.didPush(home, null);
+    observer.didPush(details, home);
+    observer.didPush(RawDialogRoute<void>(pageBuilder: (_, _, _) => const SizedBox()), details);
+    expect(capture(), '/details');
+    expect(capture({'screenName': 'Tab'}), 'Tab');
+
+    observer.didPop(details, home);
+    expect(capture(), '/home');
+    observer.didReplace(newRoute: page('/login'), oldRoute: home);
+    expect(capture(), '/login');
+  });
 }
